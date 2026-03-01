@@ -2,7 +2,7 @@
 Name=Razer Control
 Comment=Modern GTK4-frontend for openrazer
 Exec=razer-control
-Icon=input-gaming
+Icon=system-config-keyboard
 Terminal=false
 Type=Application
 Categories=Settings;HardwareSettings;
