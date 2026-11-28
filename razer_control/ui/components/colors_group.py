@@ -95,8 +95,8 @@ class ColorGroup(Adw.PreferencesGroup):
         self._update_button_preview(rgba)
 
     def _on_preset_clicked(self, _btn, rgba):
-        if self.picker_window:
-            self.chooser.update_rgba(rgba)
+        if self.picker_window and self.picker_window.get_visible():
+            self.picker_window.update_rgba(rgba)
         self._on_color_changed_callback(rgba)
 
     def _load_initial_state(self):
