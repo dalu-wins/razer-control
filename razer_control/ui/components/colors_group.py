@@ -37,10 +37,10 @@ class ColorGroup(Adw.PreferencesGroup):
         # Custom Color Row
         self.custom_color_row = Adw.ActionRow(title="Custom Color")
         
-        # Der Button, der das Fenster öffnet
+        # The button that opens the window
         self.open_picker_btn = Gtk.Button(valign=Gtk.Align.CENTER, css_classes=["circular"])
         
-        # Die farbige Vorschau im Button
+        # The colored preview in the button
         self.color_preview_dot = Gtk.Box(width_request=24, height_request=24)
         self.open_picker_btn.set_child(self.color_preview_dot)
         
@@ -49,14 +49,14 @@ class ColorGroup(Adw.PreferencesGroup):
         self.add(self.custom_color_row)
 
     def _update_button_preview(self, rgba):
-        """Aktualisiert die Farbe des rechteckigen Buttons."""
+        """Updates the color of the rectangular button."""
         hex_color = "#{:02x}{:02x}{:02x}".format(
             int(rgba.red * 255), 
             int(rgba.green * 255), 
             int(rgba.blue * 255)
         )
         provider = Gtk.CssProvider()
-        # border-radius auf 6px für ein modernes Rechteck-Design
+        # border-radius to 6px for a modern rectangular design
         css = f"""
             box {{ 
                 background-color: {hex_color};
@@ -79,19 +79,19 @@ class ColorGroup(Adw.PreferencesGroup):
         if state:
             rgba.red, rgba.green, rgba.blue = state['r']/255, state['g']/255, state['b']/255
 
-        # Root Fenster holen
+        # Get root window
         root = self.get_native() 
         self.picker_window = ColorPickerWindow(root, rgba, self._on_color_changed_callback)
         self.picker_window.present()
 
     def _on_color_changed_callback(self, rgba):
-        """Wird vom Picker-Fenster (Apply) aufgerufen."""
+        """Called by the picker window (Apply)."""
         # Hardware Update
         r, g, b = [int(c * 255) for c in [rgba.red, rgba.green, rgba.blue]]
         effect = self.get_effect_callback()
         self.manager.set_effect(effect, r, g, b, device_serial=self.serial)
         
-        # UI Update (Vorschau-Button)
+        # UI update (preview button)
         self._update_button_preview(rgba)
 
     def _on_preset_clicked(self, _btn, rgba):
@@ -100,20 +100,20 @@ class ColorGroup(Adw.PreferencesGroup):
         self._on_color_changed_callback(rgba)
 
     def _load_initial_state(self):
-        """Liest die Farbe beim Start aus und setzt die UI-Vorschau."""
+        """Reads the color on startup and sets the UI preview."""
         state = self.manager.get_current_state(self.serial)
         if state:
             rgba = Gdk.RGBA()
-            # Umrechnung von 0-255 auf 0.0-1.0
+            # Convert from 0-255 to 0.0-1.0
             rgba.red = state.get('r', 255) / 255
             rgba.green = state.get('g', 255) / 255
             rgba.blue = state.get('b', 255) / 255
             rgba.alpha = 1.0
             
-            # Button-Vorschau initial füllen
+            # Initially fill button preview
             self._update_button_preview(rgba)
             
-            # Falls das Picker-Fenster (warum auch immer) schon existiert:
+            # If the picker window (for whatever reason) already exists:
             if self.picker_window:
                 self.picker_window.update_rgba(rgba)
 

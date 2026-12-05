@@ -11,7 +11,7 @@ class DevicePage(Adw.Bin):
         self.supported_effects = self.manager.get_all_supported_effects(self.serial)
 
         self._build_ui()
-        self._update_visibility() # Initialer Check nach dem Aufbau
+        self._update_visibility() # Initial check after building UI
 
     def _build_ui(self):
         self.clamp = Adw.Clamp(maximum_size=600)
@@ -38,7 +38,7 @@ class DevicePage(Adw.Bin):
         self.root_box.append(self.color_group)
 
     def _update_visibility(self, effect=None):
-        """Verwendet den übergebenen Effekt oder liest ihn aus der Gruppe."""
+        """Uses the provided effect or reads it from the group."""
         if effect is None:
             if not hasattr(self, "general_group"):
                 return

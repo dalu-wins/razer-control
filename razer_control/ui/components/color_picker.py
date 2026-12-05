@@ -10,11 +10,11 @@ class ColorPickerWindow(Gtk.Window):
         # --- HeaderBar Setup ---
         self.hb = Gtk.HeaderBar()
         
-        # Back Button im Header (links)
+        # Back button in header (left)
         self.back_btn = Gtk.Button(icon_name="go-previous-symbolic")
         self.back_btn.set_visible(False)
         self.back_btn.connect("clicked", lambda _: self.chooser.set_property("show-editor", False))
-        self.hb.pack_start(self.back_btn) # Packt ihn nach links
+        self.hb.pack_start(self.back_btn) # Pack it to the left
         
         self.set_titlebar(self.hb)
 
@@ -30,7 +30,7 @@ class ColorPickerWindow(Gtk.Window):
         self.chooser.set_rgba(initial_rgba)
         self.chooser.connect("notify::show-editor", self._on_show_editor_changed)
         
-        # Nur noch Apply-Button unten
+        # Only Apply button at the bottom
         self.apply_btn = Gtk.Button(label="Apply", css_classes=["suggested-action"])
         self.apply_btn.connect("clicked", self._on_apply_clicked)
 
@@ -50,5 +50,5 @@ class ColorPickerWindow(Gtk.Window):
         self.close()
 
     def update_rgba(self, rgba):
-        """Erlaubt das Setzen der Farbe von außen."""
+        """Allows setting the color from the outside."""
         self.chooser.set_rgba(rgba)

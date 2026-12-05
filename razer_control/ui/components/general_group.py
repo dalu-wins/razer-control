@@ -1,7 +1,7 @@
 from gi.repository import Gtk, Adw
 
 class DefaultGroup(Adw.PreferencesGroup):
-    """Verwaltet Lighting Effects und Brightness: UI, Hardware-Sync und Signale."""
+    """Manages lighting effects and brightness: UI, hardware sync, and signals."""
     
     def __init__(self, serial, supported_effects, razer_manager, on_change_callback=None):
         super().__init__(title="Device Settings")
@@ -25,7 +25,7 @@ class DefaultGroup(Adw.PreferencesGroup):
         # Brightness Row
         self.brightness_row = Adw.ActionRow(title="Brightness")
         
-        # Container für Label + Scale
+        # Container for Label + Scale
         brightness_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
         
         # Wert-Anzeige (rechts)

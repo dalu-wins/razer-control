@@ -24,13 +24,13 @@ class RazerManager:
         if not target_dev: return None
         
         fx = target_dev['fx']
-        raw_device = target_dev['raw'] # Zugriff auf das echte Device-Objekt
+        raw_device = target_dev['raw'] # Access to the actual device object
         try:
             rgb = list(fx.colors)
             return {
                 'effect': fx.effect, 
                 'r': rgb[0], 'g': rgb[1], 'b': rgb[2],
-                'brightness': raw_device.brightness # Helligkeit auslesen
+                'brightness': raw_device.brightness # Read brightness
             }
         except Exception:
             return {'effect': 'none', 'r': 0, 'g': 0, 'b': 0, 'brightness': 100}
@@ -45,7 +45,7 @@ class RazerManager:
             for device in self._raw_manager.devices:
                 self.devices.append({
                     'fx': RazerFX(device.serial, device.capabilities),
-                    'raw': device, # Speichern für Brightness-Zugriff
+                    'raw': device, # Store for brightness access
                     'name': device.name
                 })
             

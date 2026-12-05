@@ -1,16 +1,16 @@
 #!/bin/bash
-set -e # Stoppt bei Fehlern
+set -e # Stop on errors
 
-echo "--- 1. Installiere Python-Paket (Editable Mode) ---"
-# -v zeigt den Fortschritt, damit du siehst, wo er hängt
+echo "--- 1. Install Python Package (Editable Mode) ---"
+# -v shows progress so you can see where it's stuck
 pip install .
 
-echo "--- 2. Kopiere Desktop-Datei ---"
+echo "--- 2. Copy Desktop File ---"
 mkdir -p ~/.local/share/applications
 cp de.dalu_wins.RazerControl.desktop ~/.local/share/applications/
 
-echo "--- 3. Aktualisiere Datenbanken ---"
+echo "--- 3. Update Databases ---"
 update-desktop-database ~/.local/share/applications
 gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor
 
-echo "Fertig! Falls es nicht im Menü erscheint, logge dich einmal neu ein."
+echo "Finished! If it doesn't appear in the menu, log in once more."
