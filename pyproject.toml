@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+  requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,9 +11,12 @@ requires-python = ">=3.10"
 authors = [
     { name = "Daniil Wins", email = "kontakt@dalu-wins.de" }
 ]
-dependencies = [
-    "PyGObject",
-]
+  dependencies = [
+      "PyGObject>=3.0",
+      "openrazer>=0.7.0",
+      "numpy>=1.26",
+      "dbus-python>=1.3.2",
+  ]
 
 [project.scripts]
 razer-control = "razer_control.main:main"
