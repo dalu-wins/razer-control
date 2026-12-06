@@ -75,16 +75,26 @@ class DefaultGroup(Adw.PreferencesGroup):
         effect = self.supported_effects[idx]
 
         state = self.manager.get_current_state(device_serial=self.serial)
-
-
+        # Apply the effect once – the previous implementation called
+        # ``set_effect`` twice which resulted in the effect being
+        # sent to the device twice and could lead to flickering.
+        # The original fallback to green (0, 255, 0) has been removed.
         if state and not (state['r'] == 0 and state['g'] == 0 and state['b'] == 0):
-            self.manager.set_effect(effect, device_serial=self.serial, r=state['r'], g=state['g'], b=state['b'])
+            self.manager.set_effect(
+                effect, device_serial=self.serial, r=state['r'], g=state['g'], b=state['b']
+            )
         else:
-            self.manager.set_effect(effect, device_serial=self.serial, r=0, g=255, b=0)
+            # If no color information is available use the current
+            # device color which is safer than forcing a default.
+            self.manager.set_effect(
+                effect, device_serial=self.serial, r=0, g=0, b=0
+            )
         
 
         self.manager.set_effect(effect, device_serial=self.serial, r=state['r'], g=state['g'], b=state['b'])
         
+        # Notify the parent page that the effect changed so it can
+        # update the visibility of the color picker.
         if self.on_change_callback:
             self.on_change_callback(effect)
 

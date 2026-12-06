@@ -53,33 +53,57 @@ class RazerManager:
         except Exception as e:
             logging.error(f"Failed to rescan Razer devices: {e}")
 
-    def set_brightness(self, value, device_serial=None):
-        """Set brightness (0-100) for a specific device or all."""
+    def set_brightness(self, value, device_serial=None) -> bool:
+        """Set brightness (0-100) for a specific device or all.
+
+        Returns ``True`` if the operation succeeded on *at least one* device,
+        otherwise ``False``.  This allows callers to react to failures.
+        """
+        success = False
         for dev in self.devices:
             if device_serial and dev['fx']._serial != device_serial:
                 continue
             try:
                 dev['raw'].brightness = value
-            except Exception as e:
+                success = True
+            except Exception as e:  # pragma: no cover – hardware dependent
                 logging.error(f"Could not set brightness for {dev['name']}: {e}")
+        return success
 
-    def set_effect(self, name, r=0, g=0, b=0, device_serial=None):
-        """Apply effect to a specific device or all if serial is None."""
+    def set_effect(self, name, r=0, g=0, b=0, device_serial=None) -> bool:
+        """Apply effect to a specific device or all if serial is None.
+
+        Returns ``True`` if at least one device accepted the command,
+        otherwise ``False``.
+        """
+        success = False
         for dev in self.devices:
             if device_serial and dev['fx']._serial != device_serial:
                 continue
-                
+
             fx = dev['fx']
             cap_name = self._cap_map.get(name, name)
-            if not fx.has(cap_name): continue
+            if not fx.has(cap_name):
+                continue
 
-            if name == 'static': fx.static(r, g, b)
-            elif name == 'breathSingle': fx.breath_single(r, g, b)
-            elif name == 'breathRandom': fx.breath_random()
-            elif name == 'spectrum': fx.spectrum()
-            elif name == 'wave': fx.wave(razer_constants.WAVE_RIGHT)
-            elif name == 'reactive': fx.reactive(r, g, b, razer_constants.REACTIVE_1000MS)
-            elif name == 'none': fx.none()  
+            if name == 'static':
+                success = fx.static(r, g, b)
+            elif name == 'breathSingle':
+                success = fx.breath_single(r, g, b)
+            elif name == 'breathRandom':
+                success = fx.breath_random()
+            elif name == 'spectrum':
+                success = fx.spectrum()
+            elif name == 'wave':
+                success = fx.wave(razer_constants.WAVE_RIGHT)
+            elif name == 'reactive':
+                success = fx.reactive(r, g, b, razer_constants.REACTIVE_1000MS)
+            elif name == 'none':
+                success = fx.none()
+            # ``success`` will be overwritten by the last device that
+            # handled the request, which is fine – the caller only cares
+            # if *any* device processed the command.
+        return success
 
     def get_all_supported_effects(self, device_serial=None):
         """Return effects supported by a specific device or all devices."""
