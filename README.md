@@ -57,7 +57,3 @@ To remove the application entirely, run the provided `uninstall.sh` script:
 - Updates system databases (`update-desktop-database`, `gtk-update-icon-cache`)
   so the entry and icon are removed from menus.
 - Prints a confirmation message when complete.
-
-## License
-
-MIT
