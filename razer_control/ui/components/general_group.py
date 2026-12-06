@@ -69,32 +69,38 @@ class DefaultGroup(Adw.PreferencesGroup):
         self.brightness_scale.connect("value-changed", self._on_brightness_changed)
 
     def _on_effect_changed(self, *args):
+        """Handler for changes in the effect dropdown.
+
+        The original implementation called :py:meth:`RazerManager.set_effect`
+        twice which could cause the effect to be sent to the device twice and
+        resulted in flickering.  The updated logic performs a single call and
+        gracefully handles missing state information.
+        """
         idx = self.dropdown.get_selected()
-        if idx == -1: return
-        
+        if idx == -1:
+            return
+
         effect = self.supported_effects[idx]
 
+        # Fetch the current state for the device.  ``None`` indicates that
+        # the manager could not read a state – in that case we skip the call
+        # to avoid passing invalid data to the device.
         state = self.manager.get_current_state(device_serial=self.serial)
-        # Apply the effect once – the previous implementation called
-        # ``set_effect`` twice which resulted in the effect being
-        # sent to the device twice and could lead to flickering.
-        # The original fallback to green (0, 255, 0) has been removed.
-        if state and not (state['r'] == 0 and state['g'] == 0 and state['b'] == 0):
-            self.manager.set_effect(
-                effect, device_serial=self.serial, r=state['r'], g=state['g'], b=state['b']
-            )
-        else:
-            # If no color information is available use the current
-            # device color which is safer than forcing a default.
-            self.manager.set_effect(
-                effect, device_serial=self.serial, r=0, g=0, b=0
-            )
-        
+        if state is None:
+            return
 
-        self.manager.set_effect(effect, device_serial=self.serial, r=state['r'], g=state['g'], b=state['b'])
-        
-        # Notify the parent page that the effect changed so it can
-        # update the visibility of the color picker.
+        # Use the available color data; default to 0 if missing.
+        r = state.get("r", 0)
+        g = state.get("g", 0)
+        b = state.get("b", 0)
+
+        # Apply the effect only once.
+        self.manager.set_effect(
+            effect, device_serial=self.serial, r=r, g=g, b=b
+        )
+
+        # Notify the parent page so it can update the visibility of the
+        # color picker (e.g. hide it for non‑color effects).
         if self.on_change_callback:
             self.on_change_callback(effect)
 
